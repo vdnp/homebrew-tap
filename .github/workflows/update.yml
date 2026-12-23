@@ -1,0 +1,38 @@
+name: Update cask
+
+# Points the cask at the app's latest release, once a day. To do it right after
+# a release: gh workflow run update.yml -R vdnp/homebrew-tap
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency: update-cask
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      # GitHub turns off schedules in public repositories after 60 days without
+      # commits, which is less than some gaps between releases. Enabling the
+      # workflow again keeps it on.
+      - run: gh workflow enable update.yml -R "$GITHUB_REPOSITORY"
+      - uses: actions/checkout@v5
+      - run: |
+          version="$(./update.sh)"
+          if git diff --quiet; then
+            echo "Already at $version."
+            exit 0
+          fi
+          git diff
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -am "Update proje-yoneticisi to $version"
+          git push

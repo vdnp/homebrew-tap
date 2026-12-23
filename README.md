@@ -14,3 +14,5 @@ The app is not notarized by Apple, so macOS blocks it the first time you open it
 | Uninstall | `brew uninstall --cask proje-yoneticisi` |
 
 Uninstalling keeps your projects. Adding `--zap` deletes them too.
+
+The cask follows the app's releases by itself: [`update.yml`](.github/workflows/update.yml) checks once a day.
